@@ -67,8 +67,9 @@ import Image3 from "../assets/images/3.webp";
 
 // Import Data
 import artikelData from "../data/artikel";
-import allEvents from "../data/allEvents";
+import allEvents, { upcomingEvents as upcomingList, programLainnya as programList } from "../data/allEvents";
 import divisi from "../data/divisi";
+import supabase from "../supabase-client";
 
 // Komponen Kalender HIMSIKA 2026
 import KalenderHimsika from "../components/KalenderHimsika";
@@ -107,10 +108,94 @@ const AnimatedCounter = ({ end, duration = 2000 }) => {
   return <span ref={nodeRef}>{count}</span>;
 };
 
+// Urutkan artikel: prioritas Berita Hot di paling atas, lalu tanggal terbaru, lalu ID tertinggi
+const sortArticlesList = (list) =>
+  [...list].sort((a, b) => {
+    if (a.is_hot && !b.is_hot) return -1;
+    if (!a.is_hot && b.is_hot) return 1;
+    const dateA = a.datetime || "";
+    const dateB = b.datetime || "";
+    return dateB.localeCompare(dateA) || Number(b.id) - Number(a.id);
+  });
+
 export default function Beranda() {
-  const artikelBerita = artikelData.slice(0, 3);
-  const featuredBerita = artikelBerita[0];
-  const listBerita = artikelBerita.slice(1);
+  const [articles, setArticles] = useState(() => {
+    const localHotId = typeof window !== "undefined" ? localStorage.getItem("himsika_hot_article_id") : null;
+    const initialList = localHotId
+      ? artikelData.map((a) => ({ ...a, is_hot: String(a.id) === String(localHotId) }))
+      : artikelData;
+    return sortArticlesList(initialList);
+  });
+
+  useEffect(() => {
+    async function fetchLatestArticles() {
+      try {
+        const { data, error } = await supabase
+          .from("artikel")
+          .select("*")
+          .order("datetime", { ascending: false })
+          .order("id", { ascending: false });
+
+        if (!error && data && data.length > 0) {
+          const localHotId = typeof window !== "undefined" ? localStorage.getItem("himsika_hot_article_id") : null;
+          const hasAnyDbHot = data.some((d) => Boolean(d.is_hot));
+          const normalized = data.map((d) => {
+            const fallback =
+              artikelData.find((a) => String(a.id) === String(d.id)) ||
+              artikelData.find((a) => a.title === d.title);
+            return {
+              ...d,
+              is_hot: localHotId
+                ? String(d.id) === String(localHotId)
+                : hasAnyDbHot
+                ? Boolean(d.is_hot)
+                : Boolean(fallback?.is_hot),
+              image:
+                d.image && d.image.trim()
+                  ? d.image.trim()
+                  : fallback?.image || "",
+              category:
+                d.category ||
+                (Array.isArray(d.categories) && d.categories.length > 0
+                  ? d.categories[0]
+                  : fallback?.category || "Berita"),
+              date: d.date || fallback?.date || "",
+              excerpt: d.excerpt || fallback?.excerpt || "",
+            };
+          });
+
+          // Database adalah sumber utama: artikel yang dihapus di admin tidak muncul lagi dari data lokal.
+          const combined = sortArticlesList(normalized);
+
+          // Cek kesamaan data: jika data sama persis, jangan picu re-render
+          setArticles((prev) => {
+            const isSame =
+              prev.length === combined.length &&
+              prev.every(
+                (art, i) =>
+                  String(art.id) === String(combined[i].id) &&
+                  art.title === combined[i].title &&
+                  art.image === combined[i].image &&
+                  Boolean(art.is_hot) === Boolean(combined[i].is_hot),
+              );
+            return isSame ? prev : combined;
+          });
+        }
+      } catch (err) {
+        console.warn("Menggunakan data artikel lokal di Beranda:", err.message);
+      }
+    }
+
+    fetchLatestArticles();
+  }, []);
+
+  // Berita hot ditentukan dari kolom is_hot di database (diatur dari panel admin, selalu tepat 1).
+  const hotArticle = articles.find((a) => a.is_hot === true);
+  const otherArticles = hotArticle
+    ? articles.filter((a) => String(a.id) !== String(hotArticle.id))
+    : articles.slice(1);
+  const featuredBerita = hotArticle || articles[0];
+  const listBerita = otherArticles.slice(0, 2);
 
   const heroSlides = [
     { id: 1, image: Image1, alt: "Kegiatan HIMSIKA 1" },
@@ -118,8 +203,8 @@ export default function Beranda() {
     { id: 3, image: Image3, alt: "Kegiatan HIMSIKA 3" },
   ];
 
-  const upcomingEvents = allEvents.slice(0, 4);
-  const kegiatanLainnya = allEvents;
+  const upcomingEvents = upcomingList || allEvents;
+  const kegiatanLainnya = programList || allEvents;
 
   const [showAll, setShowAll] = useState(false);
   const displayedPrograms = showAll
@@ -317,19 +402,7 @@ export default function Beranda() {
             viewport={scrollSettings}
             className="w-full"
           >
-            <motion.div variants={item} className="mb-6 relative z-10">
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-primary/50 border border-white/20 backdrop-blur-md shadow-[0_0_20px_rgba(255,195,0,0.15)]">
-                <div className="relative flex items-center justify-center">
-                  <span className="w-2.5 h-2.5 rounded-full bg-accent animate-ping absolute"></span>
-                  <span className="w-2 h-2 rounded-full bg-accent relative"></span>
-                </div>
-                <span className="text-[10px] sm:text-xs font-bold tracking-[0.25em] text-accent uppercase">
-                  Welcome To HIMSIKA
-                </span>
-              </div>
-            </motion.div>
-
-            <div className="flex flex-col items-start relative z-10">
+            <div className="flex flex-col items-start relative z-10 pt-4">
               <motion.h1
                 variants={item}
                 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight"
@@ -845,8 +918,15 @@ export default function Beranda() {
                       alt={featuredBerita.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
-                    <div className="absolute top-4 left-4 bg-accent/90 text-slate-900 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest">
-                      {featuredBerita.category}
+                    <div className="absolute top-4 left-4 flex items-center gap-2">
+                      <div className="bg-accent/90 text-slate-900 px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-md">
+                        {featuredBerita.category}
+                      </div>
+                      {featuredBerita.is_hot && (
+                        <div className="bg-accent text-slate-900 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest shadow-md flex items-center gap-1">
+                          Sorotan Utama
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="px-2 pb-2">

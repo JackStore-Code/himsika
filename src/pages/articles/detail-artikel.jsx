@@ -1,13 +1,137 @@
 import { useParams, Link } from "react-router-dom";
-import { useState } from "react";
-// IMPORT DATA (Sesuaikan path)
+import { useState, useEffect } from "react";
+import { ZoomIn } from "lucide-react";
+import EventGalleryModal from "../../components/EventGalleryModal.jsx";
+// IMPORT DATA & SUPABASE
 import artikelData from "../../data/artikel";
+import supabase from "../../supabase-client";
+
+// Ubah artikel lama yang memiliki gallery menumpuk di awal menjadi struktur teratur
+// (paragraf pembuka -> sub-bab -> paragraf -> foto landscape ber-caption) seperti Make Connection x Standing.
+function normalizeArticleBlocks(blocks) {
+  if (!Array.isArray(blocks) || blocks.length === 0) return [];
+  const extractedImages = [];
+  const cleanBlocks = [];
+
+  for (const block of blocks) {
+    if (block?.type === "gallery" && Array.isArray(block.images)) {
+      for (const imgItem of block.images) {
+        if (imgItem?.src && String(imgItem.src).trim()) {
+          const cleanAlt = imgItem.alt || "Dokumentasi Kegiatan HIMSIKA";
+          const isRawCamName = /^(IMG_|Salinan|DSC|PXL)/i.test(cleanAlt);
+          extractedImages.push({
+            type: "image",
+            image: String(imgItem.src).trim(),
+            alt: cleanAlt,
+            caption: imgItem.caption || (isRawCamName ? "Dokumentasi Kegiatan HIMSIKA" : cleanAlt),
+          });
+        }
+      }
+    } else if (block) {
+      cleanBlocks.push(block);
+    }
+  }
+
+  const hasInlineImage = cleanBlocks.some((b) => b.type === "image" && b.image);
+  if (!hasInlineImage && extractedImages.length > 0 && cleanBlocks.length > 0) {
+    const maxPhotos = Math.min(3, extractedImages.length);
+    const chosen = extractedImages.slice(0, maxPhotos);
+    const result = [];
+    const total = cleanBlocks.length;
+    const insertAfterIndices = new Set();
+
+    if (maxPhotos === 1) {
+      insertAfterIndices.add(Math.min(1, total - 1));
+    } else if (maxPhotos === 2) {
+      insertAfterIndices.add(Math.min(1, total - 1));
+      insertAfterIndices.add(Math.max(2, total - 2));
+    } else {
+      insertAfterIndices.add(Math.min(1, total - 1));
+      insertAfterIndices.add(Math.floor(total / 2));
+      insertAfterIndices.add(Math.max(2, total - 2));
+    }
+
+    let photoIdx = 0;
+    cleanBlocks.forEach((b, idx) => {
+      result.push(b);
+      if (insertAfterIndices.has(idx) && photoIdx < chosen.length) {
+        result.push(chosen[photoIdx++]);
+      }
+    });
+    while (photoIdx < chosen.length) {
+      result.push(chosen[photoIdx++]);
+    }
+    return result;
+  }
+
+  return cleanBlocks;
+}
 
 export default function DetailArtikel() {
   const { id } = useParams();
 
-  // Cari artikel berdasarkan ID
-  const article = artikelData.find((item) => item.id === Number(id));
+  const [article, setArticle] = useState(() =>
+    artikelData.find((item) => String(item.id) === String(id)),
+  );
+  const [loading, setLoading] = useState(!article);
+
+  useEffect(() => {
+    async function loadArticle() {
+      try {
+        const { data, error } = await supabase
+          .from("artikel")
+          .select("*")
+          .eq("id", id)
+          .single();
+
+        if (!error && data) {
+          const fallback = artikelData.find((item) => String(item.id) === String(id));
+          const finalImage = (data.image && data.image.trim()) ? data.image.trim() : (fallback?.image || "");
+          
+          let finalContent = data.content;
+          if (Array.isArray(finalContent) && Array.isArray(fallback?.content)) {
+            finalContent = finalContent.map((block, bIdx) => {
+              if (block.type === "gallery" && Array.isArray(block.images)) {
+                const fallbackBlock = fallback.content[bIdx];
+                if (fallbackBlock && fallbackBlock.type === "gallery" && Array.isArray(fallbackBlock.images)) {
+                  return {
+                    ...block,
+                    images: block.images.map((imgItem, iIdx) => ({
+                      ...imgItem,
+                      src: (imgItem.src && imgItem.src.trim()) ? imgItem.src.trim() : (fallbackBlock.images[iIdx]?.src || ""),
+                    })),
+                  };
+                }
+              }
+              return block;
+            });
+          }
+
+          setArticle({
+            ...data,
+            image: finalImage,
+            content: finalContent,
+          });
+        }
+      } catch (e) {
+        console.warn("Gagal fetch artikel dari DB:", e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (!article) {
+      loadArticle();
+    }
+  }, [id, article]);
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-linear-to-b from-[#043761] via-primary to-[#043761] flex items-center justify-center p-4">
+        <div className="text-white/70 font-bold text-base">Memuat artikel...</div>
+      </main>
+    );
+  }
 
   // 1. STATE JIKA ARTIKEL TIDAK DITEMUKAN (Dibikin lebih elegan)
   if (!article) {
@@ -29,6 +153,22 @@ export default function DetailArtikel() {
     );
   }
 
+  const rawBlocks = Array.isArray(article.content)
+    ? article.content
+    : typeof article.content === "string"
+    ? article.content.trim().startsWith("[")
+      ? (() => {
+          try {
+            return JSON.parse(article.content);
+          } catch {
+            return [{ type: "paragraph", text: article.content }];
+          }
+        })()
+      : [{ type: "paragraph", text: article.content }]
+    : [];
+
+  const contentBlocks = normalizeArticleBlocks(rawBlocks);
+
   // 2. TAMPILAN UTAMA ARTIKEL
   return (
     <main className="min-h-screen bg-linear-to-b from-[#043761] via-primary to-[#043761] font-primary pt-32 pb-24 selection:bg-accent selection:text-slate-900 relative overflow-hidden">
@@ -37,7 +177,7 @@ export default function DetailArtikel() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[40rem] h-[20rem] bg-accent/10 blur-[150px] rounded-full"></div>
       </div>
 
-      <article className="max-w-[50rem] mx-auto px-5 sm:px-6 lg:px-8 relative z-10 text-white">
+      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-white w-full break-words">
         {/* Tombol Kembali (Gaya Pill/Kapsul Glassmorphism) */}
         <Link
           to="/artikel"
@@ -71,7 +211,7 @@ export default function DetailArtikel() {
             </time>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-[1.2] tracking-tight mb-8">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-[1.25] tracking-tight mb-8 break-words">
             {article.title}
           </h1>
 
@@ -100,16 +240,15 @@ export default function DetailArtikel() {
             prose-p:text-white/85 prose-p:leading-[1.8] sm:prose-p:leading-[2] prose-p:text-[1.05rem] sm:prose-p:text-[1.15rem] 
             prose-headings:text-white prose-headings:font-extrabold prose-headings:tracking-tight 
             prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-a:font-bold
-            prose-strong:text-white prose-strong:font-bold"
+            prose-strong:text-white prose-strong:font-bold prose-s:text-white/60 prose-u:underline prose-u:decoration-accent/60"
         >
           {/* Looping Konten Artikel */}
-          {article.content.map((block, index) => {
+          {contentBlocks.map((block, index) => {
             if (block.type === "paragraph") {
               return (
                 <p
                   key={index}
-                  // Di HP rata kiri (agar tidak ada jarak aneh), di Layar besar rata kanan-kiri
-                  className="text-left sm:text-justify mb-8"
+                  className="text-left sm:text-justify mb-8 break-words [overflow-wrap:anywhere] [word-break:break-word] text-white/85 leading-relaxed sm:leading-loose text-[1.05rem] sm:text-[1.125rem]"
                   dangerouslySetInnerHTML={{ __html: block.text }}
                 />
               );
@@ -118,10 +257,10 @@ export default function DetailArtikel() {
               return (
                 <h3
                   key={index}
-                  className="text-2xl sm:text-3xl font-black mt-14 mb-6 text-accent flex items-center gap-3"
+                  className="text-2xl sm:text-3xl font-black mt-14 mb-6 text-accent flex items-center gap-3 break-words"
                 >
-                  <span className="w-2 h-8 bg-accent rounded-full inline-block"></span>
-                  {block.text}
+                  <span className="w-2 h-8 bg-accent rounded-full inline-block shrink-0"></span>
+                  <span>{block.text}</span>
                 </h3>
               );
             }
@@ -132,46 +271,27 @@ export default function DetailArtikel() {
                   key={index}
                   className={`my-8 pl-6 space-y-3 text-white/85 text-[1.05rem] sm:text-[1.15rem] leading-[1.8] ${
                     block.ordered ? "list-decimal" : "list-disc"
-                  } marker:text-accent`}
+                  } marker:text-accent break-words`}
                 >
                   {block.items.map((item, i) => (
-                    <li key={i} dangerouslySetInnerHTML={{ __html: item }} />
+                    <li key={i} className="break-words" dangerouslySetInnerHTML={{ __html: item }} />
                   ))}
                 </ListTag>
               );
             }
             if (block.type === "image") {
               return (
-                <figure key={index} className="my-12">
-                  <div className="w-full rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] bg-white/5 relative group">
+                <figure key={index} className="my-10">
+                  <div className="w-full max-w-3xl mx-auto aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] bg-[#02182b] relative group">
                     <img
                       src={block.image}
                       alt={block.alt || "Gambar Artikel"}
-                      className="w-full h-auto object-cover transform group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                      className="w-full h-full object-cover transform group-hover:scale-[1.02] transition-transform duration-700 ease-out"
                     />
-                    <div className="absolute inset-0 border-2 border-white/5 rounded-[2rem] pointer-events-none"></div>
+                    <div className="absolute inset-0 border-2 border-white/5 rounded-2xl pointer-events-none"></div>
                   </div>
                   {block.caption && (
-                    <figcaption className="text-center text-sm sm:text-base text-white/50 italic mt-5 flex items-center justify-center gap-2">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
+                    <figcaption className="text-center text-sm sm:text-base text-white/50 italic mt-4 flex items-center justify-center gap-2 break-words px-4">
                       {block.caption}
                     </figcaption>
                   )}
@@ -215,7 +335,7 @@ export default function DetailArtikel() {
   );
 }
 
-// Galeri foto: grid rapi + lightbox sederhana
+// Galeri foto: grid rapi + EventGalleryModal (seragam dengan event)
 function GalleryGrid({ images }) {
   const [active, setActive] = useState(null);
   if (!images || images.length === 0) return null;
@@ -228,7 +348,7 @@ function GalleryGrid({ images }) {
             key={i}
             type="button"
             onClick={() => setActive(i)}
-            className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-white/5 shadow-lg cursor-zoom-in"
+            className="group relative aspect-[16/10] sm:aspect-video rounded-2xl overflow-hidden border border-white/10 bg-white/5 shadow-lg cursor-pointer"
           >
             <img
               src={img.src}
@@ -236,59 +356,25 @@ function GalleryGrid({ images }) {
               loading="lazy"
               className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
             />
-            <span className="absolute inset-0 bg-linear-to-t from-[#043761]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></span>
+            {/* Overlay Kaca Pembesar (Persis seperti Event Pages) */}
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-xs border border-white/30 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                <ZoomIn className="w-4 h-4 text-white" />
+              </div>
+            </div>
           </button>
         ))}
       </div>
 
-      {active !== null && (
-        <div
-          className="fixed inset-0 z-50 bg-[#021c33]/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
-          onClick={() => setActive(null)}
-        >
-          <button
-            type="button"
-            onClick={() => setActive(null)}
-            aria-label="Tutup"
-            className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xl font-bold transition-colors"
-          >
-            ×
-          </button>
-          <img
-            src={images[active].src}
-            alt={images[active].alt || "Foto"}
-            className="max-h-[85vh] max-w-full rounded-2xl shadow-2xl object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActive((active - 1 + images.length) % images.length);
-              }}
-              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors"
-              aria-label="Sebelumnya"
-            >
-              ‹
-            </button>
-            <span className="text-white/80 text-sm font-bold px-2">
-              {active + 1} / {images.length}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActive((active + 1) % images.length);
-              }}
-              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors"
-              aria-label="Berikutnya"
-            >
-              ›
-            </button>
-          </div>
-        </div>
-      )}
+      <EventGalleryModal
+        isOpen={active !== null}
+        currentIndex={active}
+        images={images.map((img) => img.src)}
+        category="ARTIKEL & BERITA"
+        title="Dokumentasi Berita"
+        onClose={() => setActive(null)}
+        onNavigate={(newIdx) => setActive(newIdx)}
+      />
     </div>
   );
 }

@@ -8,8 +8,14 @@ import { visi, misi, divisiRingkas } from "../../data/profilData";
 // isinya memang urutan butir, bukan kartu (R-05).
 export default function VisiMisi() {
   return (
-    <div className="min-h-screen bg-page font-primary text-white pb-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen bg-page font-primary text-white pb-24 overflow-x-clip selection:bg-accent selection:text-[#043761]">
+      {/* Background Motif Identitas (Sama dengan halaman Logo) */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_40%,transparent_100%)]"></div>
+        <div className="absolute left-1/2 top-1/4 h-[40rem] w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[160px]"></div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <PageHeader
           judul="Visi &"
           sorot="Misi"
@@ -18,8 +24,8 @@ export default function VisiMisi() {
 
         {/* Visi */}
         <Reveal>
-          <section className="rounded-3xl bg-card border border-border p-8 sm:p-12 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1.5 h-full bg-accent" />
+          <section className="rounded-3xl bg-card border border-border p-8 sm:p-12 relative overflow-hidden shadow-xl shadow-black/20">
+            <div className="absolute top-0 left-0 w-2 h-full bg-linear-to-b from-accent to-accent/30 shadow-[0_0_15px_rgba(255,195,0,0.5)]" />
             <p className="text-xs font-bold tracking-widest uppercase text-accent">
               Visi
             </p>
@@ -41,11 +47,11 @@ export default function VisiMisi() {
           <ol className="mt-8 grid sm:grid-cols-2 gap-x-10 gap-y-6">
             {misi.map((m, i) => (
               <Reveal key={i} delay={i * 0.04}>
-                <li className="flex gap-4 items-start">
-                  <span className="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-surface border border-border text-accent font-bold text-sm">
+                <li className="flex gap-4 items-start group">
+                  <span className="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-surface border border-border text-accent font-black text-sm shadow-md group-hover:border-accent/60 group-hover:scale-105 transition-all">
                     {i + 1}
                   </span>
-                  <p className="text-white/75 leading-relaxed">{m}</p>
+                  <p className="text-white/80 leading-relaxed group-hover:text-white transition-colors">{m}</p>
                 </li>
               </Reveal>
             ))}
@@ -67,7 +73,7 @@ export default function VisiMisi() {
           <div className="mt-8 grid sm:grid-cols-2 gap-5">
             {divisiRingkas.map((d, i) => (
               <Reveal key={d.nama} delay={i * 0.05}>
-                <article className="h-full rounded-2xl bg-surface/60 border border-border p-6">
+                <article className="h-full rounded-2xl bg-card border border-border hover:border-accent/60 hover:-translate-y-1 transition-all p-6 shadow-md shadow-black/20">
                   <h3 className="text-lg font-bold text-white">{d.nama}</h3>
                   <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-accent">
                     {d.dept}

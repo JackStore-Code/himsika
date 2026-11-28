@@ -22,9 +22,11 @@ import {
   Compass,
   HeartHandshake,
   Network,
+  ZoomIn,
 } from "lucide-react";
 
 // --- SILAKAN IMPORT GAMBAR ASLI KAMU DI SINI ---
+import EventGalleryModal from "../../components/EventGalleryModal.jsx";
 import Askar from "../../assets/images/pengurus/divisiEdukasi/Askar.webp";
 
 // Import Foto Galeri Kegiatan (Baris 1)
@@ -58,90 +60,92 @@ const galeriBaris2 = [
   FotoKegiatan10,
 ];
 
-// Data Timeline Study Club 2026
+const allGallery = [...galeriBaris1, ...galeriBaris2];
+
+// Data Timeline Study Club 2026 Sesuai Web HIMSIKA
 const timelineData = [
   {
-    date: "15 April 2026",
-    title: "Open Recruitment Kepanitiaan",
-    desc: "Pendaftaran untuk anggota kepanitiaan program kerja Study Club 2026 resmi dibuka.",
+    date: "15 Agustus 2026",
+    title: "Pemilihan Bidang & Pendaftaran",
+    desc: "Pembukaan registrasi dan pemilihan konsentrasi keilmuan IT seperti Web Development, UI/UX, dan Data Science.",
     status: "Done",
   },
   {
-    date: "02 Mei 2026",
-    title: "Rapat Koordinasi Himpunan",
-    desc: "Pembahasan konsep acara, fiksasi rundown, dan pembagian tugas antar divisi.",
+    date: "22 Agustus 2026",
+    title: "Sosialisasi & Orientasi Program",
+    desc: "Pemaparan silabus pembelajaran, perkenalan mentor pemateri, dan pembagian kelompok belajar.",
     status: "Done",
   },
   {
-    date: "09 Mei 2026",
-    title: "Pelaksanaan Kunjungan (Match Day)",
-    desc: "Pemberangkatan dan pelaksanaan studi banding ke Himpunan Mahasiswa tujuan.",
+    date: "31 Agustus - 24 Oktober 2026",
+    title: "Pelaksanaan Batch Pertemuan",
+    desc: "Rangkaian 6 sesi pertemuan intensif daring dan luring mencakup teori, studi kasus, serta hands-on coding.",
     status: "Active",
   },
   {
-    date: "12 Mei 2026",
-    title: "Evaluasi & Follow Up",
-    desc: "Rapat evaluasi kegiatan dan perumusan rencana kolaborasi lanjutan.",
+    date: "31 Oktober 2026",
+    title: "Workshop & Perlombaan Akhir",
+    desc: "Puncak penutupan Study Club dengan seminar workshop ahli dan kompetisi showcase karya antar peserta.",
     status: "Upcoming",
   },
 ];
 
-// Data Capaian Kegiatan Study Club 2026
+// Data Capaian Kegiatan Study Club 2026 Sesuai Web HIMSIKA
 const achievementsData = [
   {
     id: 1,
     icon: Network,
-    title: "Terbangunnya Relasi",
-    desc: "Terjalinnya hubungan kolaboratif antara HIMSIKA Unsika dan Himatif UIN SGD Bandung sebagai langkah awal kerja sama jangka panjang.",
-    tag: "Koneksi",
+    title: "Pengembangan Skill IT Terarah",
+    desc: "Menjadi wadah intensif bagi mahasiswa untuk menguasai kompetensi digital terkini seperti Web Programming, Mobile Dev, dan Analisis Data.",
+    tag: "Kompetensi",
   },
   {
     id: 2,
     icon: BookOpen,
-    title: "Peningkatan Wawasan",
-    desc: "Pengurus mendapatkan pemahaman mendalam terkait struktur organisasi, manajemen program kerja, dan strategi pengembangan himpunan.",
-    tag: "Edukasi",
+    title: "Silabus Pembelajaran Aplikatif",
+    desc: "Materi disusun secara sistematis dan bertahap dari pemahaman fundamental hingga pembuatan aplikasi fungsional.",
+    tag: "Kurikulum",
   },
   {
     id: 3,
     icon: MessageSquare,
-    title: "Sharing Knowledge",
-    desc: "Terjadinya pertukaran informasi dan pengalaman melalui sesi sharing dan forum group discussion yang memperkaya perspektif pengurus.",
-    tag: "Diskusi",
+    title: "Mentoring & Diskusi Interaktif",
+    desc: "Peserta mendapatkan bimbingan langsung dari mahasiswa berprestasi dan praktisi ahli untuk memecahkan kendala teknis.",
+    tag: "Mentoring",
   },
   {
     id: 4,
     icon: Brain,
-    title: "Penguatan Soft Skill",
-    desc: "Peserta mampu mengembangkan kemampuan komunikasi, kerja sama tim, leadership, serta kemampuan problem solving melalui diskusi interaktif.",
-    tag: "Pengembangan",
+    title: "Portofolio Proyek Nyata",
+    desc: "Setiap peserta menghasilkan karya mandiri yang dapat dipublikasikan sebagai portofolio persiapan magang dan karir profesional.",
+    tag: "Karya",
   },
   {
     id: 5,
     icon: Compass,
-    title: "Pengalaman Akademik",
-    desc: "Pengurus memperoleh insight mengenai lingkungan kampus UIN SGD Bandung melalui sesi tur kampus dan interaksi lintas institusi.",
-    tag: "Eksplorasi",
+    title: "Workshop & Insight Industri",
+    desc: "Menghadirkan narasumber profesional dalam sesi workshop untuk memberikan gambaran kebutuhan industri teknologi masa kini.",
+    tag: "Industri",
   },
   {
     id: 6,
     icon: HeartHandshake,
-    title: "Kebersamaan Terjalin",
-    desc: "Kegiatan interaktif dan permainan berhasil mempererat hubungan personal antar peserta dari dua himpunan.",
-    tag: "Kekeluargaan",
+    title: "Komunitas Belajar Kolaboratif",
+    desc: "Menciptakan lingkungan belajar yang saling mendukung antarmahasiswa lintas angkatan di Sistem Informasi.",
+    tag: "Komunitas",
   },
   {
     id: 7,
     icon: Rocket,
-    title: "Fondasi Kolaborasi",
-    desc: "Kegiatan ini menjadi pondasi bagi rencana kolaborasi lebih luas, seperti proyek bersama, kegiatan akademik, serta pengembangan himpunan.",
-    tag: "Masa Depan",
+    title: "Evaluasi Melalui Perlombaan",
+    desc: "Ajang unjuk kemampuan karya terbaik dalam kompetisi penutup sebagai tolok ukur penguasaan materi.",
+    tag: "Kompetisi",
   },
 ];
 
 export default function StudyClubPage() {
   // State untuk menyimpan gambar yang diklik (Lightbox)
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#043761] via-primary to-[#043761] font-primary pt-32 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden selection:bg-accent selection:text-slate-900">
@@ -154,47 +158,73 @@ export default function StudyClubPage() {
           style={{ animationDuration: "7s" }}
         ></div>
 
-        {/* Ornamen SVG Tambahan */}
-        <div className="absolute top-24 left-10 sm:left-20 animate-[spin_8s_linear_infinite] text-accent/30">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                {/* Ornamen SVG Tambahan Modern */}
+        {/* 1. Sparkle Bintang 4 Sisi */}
+        <div className="absolute top-24 left-10 sm:left-20 animate-[spin_8s_linear_infinite] text-accent/30 pointer-events-none">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0C12 6.62742 6.62742 12 0 12C6.62742 12 12 17.3726 12 24C12 17.3726 17.3726 12 24 12C17.3726 12 12 6.62742 12 0Z" />
           </svg>
         </div>
-        <div
-          className="absolute top-1/3 right-10 sm:right-24 animate-bounce text-white/10"
-          style={{ animationDuration: "5s" }}
-        >
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-          >
-            <circle cx="12" cy="12" r="8" />
+
+        {/* 2. Dot Matrix Pattern */}
+        <div className="absolute top-1/4 right-8 lg:right-24 opacity-25 pointer-events-none text-accent">
+          <svg width="60" height="60" viewBox="0 0 60 60" fill="currentColor">
+            <circle cx="6" cy="6" r="1.5" /><circle cx="22" cy="6" r="1.5" /><circle cx="38" cy="6" r="1.5" /><circle cx="54" cy="6" r="1.5" />
+            <circle cx="6" cy="22" r="1.5" /><circle cx="22" cy="22" r="1.5" /><circle cx="38" cy="22" r="1.5" /><circle cx="54" cy="22" r="1.5" />
+            <circle cx="6" cy="38" r="1.5" /><circle cx="22" cy="38" r="1.5" /><circle cx="38" cy="38" r="1.5" /><circle cx="54" cy="38" r="1.5" />
+            <circle cx="6" cy="54" r="1.5" /><circle cx="22" cy="54" r="1.5" /><circle cx="38" cy="54" r="1.5" /><circle cx="54" cy="54" r="1.5" />
           </svg>
         </div>
+
+        {/* 3. Lingkaran Tech Ring */}
         <div
-          className="absolute bottom-1/4 left-10 sm:left-24 animate-pulse text-blue-400/20"
+          className="absolute top-1/3 right-10 sm:right-24 animate-bounce text-white/10 pointer-events-none"
+          style={{ animationDuration: "6s" }}
+        >
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.4" />
+          </svg>
+        </div>
+
+        {/* 4. Circuit Line & Node */}
+        <div className="absolute top-2/3 left-6 lg:left-16 opacity-20 pointer-events-none text-white">
+          <svg width="90" height="90" viewBox="0 0 90 90" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M10 25 L45 25 L60 40 L80 40" strokeDasharray="3 3" />
+            <circle cx="80" cy="40" r="3" fill="#ffc300" />
+            <path d="M20 60 L40 60 L50 72 L70 72" />
+            <circle cx="20" cy="60" r="2.5" fill="currentColor" />
+          </svg>
+        </div>
+
+        {/* 5. Cyber Hexagon */}
+        <div className="absolute bottom-1/3 right-8 lg:right-28 opacity-20 pointer-events-none text-accent animate-[spin_24s_linear_infinite]">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <polygon points="12,2 22,8 22,16 12,22 2,16 2,8" />
+          </svg>
+        </div>
+
+        {/* 6. Geometric Cross Plus */}
+        <div className="absolute top-1/2 left-12 lg:left-28 opacity-25 pointer-events-none text-accent">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M12 4v16m-8-8h16" strokeLinecap="round" />
+          </svg>
+        </div>
+
+        {/* 7. Zig-Zag Signal Wave */}
+        <div
+          className="absolute bottom-1/4 left-10 sm:left-24 animate-pulse text-blue-400/25 pointer-events-none"
           style={{ animationDuration: "4s" }}
         >
-          <svg
-            width="35"
-            height="35"
-            viewBox="0 0 44 22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <svg width="38" height="38" viewBox="0 0 44 22" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M2 11l7-9 11 18 13-16 9 11" />
           </svg>
         </div>
-        <div className="absolute bottom-20 right-20 animate-[spin_12s_linear_infinite_reverse] text-accent/30">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2v20M2 12h20" />
+
+        {/* 8. Star Plus Sparkle */}
+        <div className="absolute bottom-20 right-16 sm:right-24 animate-[spin_12s_linear_infinite_reverse] text-accent/35 pointer-events-none">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2v20M2 12h20" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
         </div>
       </div>
@@ -278,11 +308,6 @@ export default function StudyClubPage() {
                   className="w-full h-full object-cover transition-all duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#043761] via-transparent to-transparent opacity-80"></div>
-                <div className="absolute bottom-4 left-4 right-4 text-center">
-                  <span className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest bg-accent text-slate-900 rounded-full shadow-lg">
-                    Ketua Pelaksana
-                  </span>
-                </div>
               </div>
 
               <div className="text-center">
@@ -327,7 +352,7 @@ export default function StudyClubPage() {
                 {galeriBaris1.map((foto, idx) => (
                   <div
                     key={`row1-a-${idx}`}
-                    onClick={() => setSelectedImage(foto)}
+                    onClick={() => setSelectedIndex(idx)}
                     className="w-[280px] sm:w-[350px] aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10 cursor-pointer shrink-0 relative group"
                   >
                     <img
@@ -335,11 +360,11 @@ export default function StudyClubPage() {
                       alt={`Galeri Kegiatan 1 - Foto ${idx + 1}`}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-[#043761]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-4 py-2 bg-accent text-slate-900 rounded-full text-xs font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                        Perbesar Foto
-                      </span>
-                    </div>
+                                          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-xs border border-white/30 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                          <ZoomIn className="w-4 h-4 text-white" />
+                        </div>
+                      </div>
                   </div>
                 ))}
               </div>
@@ -350,7 +375,7 @@ export default function StudyClubPage() {
                 {galeriBaris1.map((foto, idx) => (
                   <div
                     key={`row1-b-${idx}`}
-                    onClick={() => setSelectedImage(foto)}
+                    onClick={() => setSelectedIndex(idx)}
                     className="w-[280px] sm:w-[350px] aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10 cursor-pointer shrink-0 relative group"
                   >
                     <img
@@ -358,11 +383,11 @@ export default function StudyClubPage() {
                       alt={`Galeri Kegiatan 1 - Foto Duplikat ${idx + 1}`}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-[#043761]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-4 py-2 bg-accent text-slate-900 rounded-full text-xs font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                        Perbesar Foto
-                      </span>
-                    </div>
+                                          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-xs border border-white/30 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                          <ZoomIn className="w-4 h-4 text-white" />
+                        </div>
+                      </div>
                   </div>
                 ))}
               </div>
@@ -374,7 +399,7 @@ export default function StudyClubPage() {
                 {galeriBaris2.map((foto, idx) => (
                   <div
                     key={`row2-a-${idx}`}
-                    onClick={() => setSelectedImage(foto)}
+                    onClick={() => setSelectedIndex(galeriBaris1.length + idx)}
                     className="w-[280px] sm:w-[350px] aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10 cursor-pointer shrink-0 relative group"
                   >
                     <img
@@ -382,11 +407,11 @@ export default function StudyClubPage() {
                       alt={`Galeri Kegiatan 2 - Foto ${idx + 1}`}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-[#043761]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-4 py-2 bg-accent text-slate-900 rounded-full text-xs font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                        Perbesar Foto
-                      </span>
-                    </div>
+                                          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-xs border border-white/30 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                          <ZoomIn className="w-4 h-4 text-white" />
+                        </div>
+                      </div>
                   </div>
                 ))}
               </div>
@@ -397,7 +422,7 @@ export default function StudyClubPage() {
                 {galeriBaris2.map((foto, idx) => (
                   <div
                     key={`row2-b-${idx}`}
-                    onClick={() => setSelectedImage(foto)}
+                    onClick={() => setSelectedIndex(galeriBaris1.length + idx)}
                     className="w-[280px] sm:w-[350px] aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10 cursor-pointer shrink-0 relative group"
                   >
                     <img
@@ -405,11 +430,11 @@ export default function StudyClubPage() {
                       alt={`Galeri Kegiatan 2 - Foto Duplikat ${idx + 1}`}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-[#043761]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-4 py-2 bg-accent text-slate-900 rounded-full text-xs font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                        Perbesar Foto
-                      </span>
-                    </div>
+                                          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-xs border border-white/30 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                          <ZoomIn className="w-4 h-4 text-white" />
+                        </div>
+                      </div>
                   </div>
                 ))}
               </div>
@@ -557,38 +582,15 @@ export default function StudyClubPage() {
       </div>
 
       {/* ================= MODAL LIGHTBOX ================= */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedImage(null)}
-            className="fixed inset-0 z-[99999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-5xl w-full flex flex-col items-center justify-center"
-            >
-              <button
-                onClick={() => setSelectedImage(null)}
-                className="absolute -top-12 right-0 md:-right-12 z-10 w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-accent hover:text-slate-900 transition-all cursor-pointer"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              <img
-                src={selectedImage}
-                alt="Full Size Gallery"
-                className="w-full h-auto max-h-[85vh] object-contain rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <EventGalleryModal
+        isOpen={selectedIndex !== null}
+        currentIndex={selectedIndex}
+        images={allGallery}
+        category="STUDY CLUB"
+        title="Study Club HIMSIKA 2026"
+        onClose={() => setSelectedIndex(null)}
+        onNavigate={(newIdx) => setSelectedIndex(newIdx)}
+      />
     </div>
   );
 }
